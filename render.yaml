@@ -1,0 +1,21 @@
+# configuracion para desplegar la api en render (blueprint)
+services:
+  - type: web
+    name: liry-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.0
+      # render genera una clave aleatoria para firmar los tokens
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      # url de la ui en render, ej: https://veterinaria-liry-ui.onrender.com (se completa en el panel)
+      - key: CORS_ORIGINS
+        sync: false
