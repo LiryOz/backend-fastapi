@@ -1,6 +1,7 @@
 # archivo principal, aqui se crea la app y se juntan todas las rutas
 # se levanta con: uvicorn main:app --reload
 
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes import authRoutes, citasRoutes, productosRoutes, usersRoutes
@@ -15,10 +16,12 @@ app = FastAPI(
 
 # --- configuracion de cors ---
 # lista de direcciones desde donde la ui puede llamar a esta api
-# si la ui corre en otro puerto hay que agregarlo aqui
+# en produccion se leen desde la variable de entorno CORS_ORIGINS separadas por coma
+# ejemplo: CORS_ORIGINS=https://mi-front.onrender.com
 origins = [
-    "http://localhost:3000",
-    "https://miapp.com"
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if o.strip()
 ]
 
 
