@@ -1,0 +1,533 @@
+{
+  "info": {
+    "_postman_id": "ebbcf47b-b50a-4269-87a0-2ff66897cbff",
+    "name": "Veterinaria Liry API",
+    "description": "Coleccion de la API de FastAPI de la Veterinaria Liry.\n\nComo usarla:\n1. Cambia la variable baseUrl (pestaña Variables de la coleccion) si usas Render, por ejemplo https://liry-backend.onrender.com\n2. Ejecuta uno de los logins de la carpeta Auth. El token se guarda solo en la variable {{token}}.\n3. Ejecuta cualquier otra peticion: todas usan ese token.\n\nPermisos:\n- Ver productos, ver y agendar citas, pagar: cualquier token (ui, vendedor o admin)\n- Crear, editar y eliminar productos: vendedor o admin\n- Eliminar citas: solo admin",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53200176",
+    "_collection_link": "https://go.postman.co/collection/53200176-ebbcf47b-b50a-4269-87a0-2ff66897cbff?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Iniciar sesion - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el token de la respuesta en la variable {{token}}",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@liry.cl\",\n  \"password\": \"H0clFnDwxx31Q35VhXbq\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/iniciar-sesion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "iniciar-sesion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesion - Vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el token de la respuesta en la variable {{token}}",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendedor1@liry.cl\",\n  \"password\": \"mxXKNfKpHLHf6He5T1EF\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/iniciar-sesion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "iniciar-sesion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesion - credenciales incorrectas (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@liry.cl\",\n  \"password\": \"clave-mala\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/iniciar-sesion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "iniciar-sesion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesion UI - para obtener usuarios y productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token obtenido correctamente\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('token');",
+                  "    pm.environment.set(\"TOKEN\", jsonData.token);",
+                  "    //pm.globals.set(\"token\", jsonData.token);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{  \r\n    \"email\": \"ui@liry.cl\", \r\n    \"password\": \"ui-local-dev-2026-dejen-mimir\" \r\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/v1/auth/iniciar-sesion",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "iniciar-sesion"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar producto (vendedor/admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el id del producto creado para editarlo o eliminarlo despues",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idProducto', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Collar antipulgas\",\n  \"descripcion\": \"Collar para perros medianos.\",\n  \"precio\": 6990,\n  \"imagen\": \"/Logo.png\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar producto (vendedor/admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Collar antipulgas premium\",\n  \"descripcion\": \"Collar para perros medianos y grandes.\",\n  \"precio\": 8990,\n  \"imagen\": \"/Logo.png\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProducto}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar producto (vendedor/admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{idProducto}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Citas",
+      "item": [
+        {
+          "name": "Listar citas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agendar cita",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el id de la cita creada para eliminarla despues",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idCita', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreDueño\": \"Paola Pozo\",\n  \"nombrePaciente\": \"Michi\",\n  \"especiePaciente\": \"Gato\",\n  \"fechaCita\": \"2026-12-15\",\n  \"motivo\": \"Vacunacion\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cita (solo admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/citas/{{idCita}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "citas",
+                "{{idCita}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Compras (Webpay)",
+      "item": [
+        {
+          "name": "Generar link de pago",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el token de webpay y muestra en la consola el link para pagar",
+                  "if (pm.response.code === 200) {",
+                  "  const datos = pm.response.json();",
+                  "  pm.collectionVariables.set('tokenWebpay', datos.token);",
+                  "  console.log('Abre este link en el navegador para pagar:', datos.url + '?token_ws=' + datos.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ordenDeCompra\": \"ORD-{{$timestamp}}\",\n  \"idSesion\": \"sesion-postman\",\n  \"productos\": [\n    { \"id\": 1, \"cantidad\": 2 },\n    { \"id\": 3, \"cantidad\": 1 }\n  ],\n  \"urlRetorno\": \"http://localhost:3000/compraRealizada\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compras/generar-link-pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compras",
+                "generar-link-pago"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirmar pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tokenWebpay\": \"{{tokenWebpay}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/compras/confirmar-pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "compras",
+                "confirmar-pago"
+              ]
+            },
+            "description": "Usa el token guardado por 'Generar link de pago'. Si todavia no se pago en Webpay responde 400."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "idProducto",
+      "value": "1"
+    },
+    {
+      "key": "idCita",
+      "value": "1"
+    },
+    {
+      "key": "tokenWebpay",
+      "value": ""
+    }
+  ]
+}

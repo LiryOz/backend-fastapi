@@ -3,17 +3,19 @@
 from typing import Any
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 from config.settings import settings
 
 # saca el token del header authorization: bearer <token>
-# tokenUrl indica en /docs cual es la ruta para iniciar sesion
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/iniciar-sesion")
+# en /docs (swagger) agrega el boton "Authorize" donde se pega el token
+esquema_bearer = HTTPBearer()
 
 # se usa como dependencia en los routers que necesitan login
 # si el token esta bien devuelve los datos que trae adentro
-def validar_token(token: str = Depends(oauth2_scheme)) -> dict[str, Any]:
+def validar_token(credenciales: HTTPAuthorizationCredentials = Depends(esquema_bearer)) -> dict[str, Any]:
+    # credentials es el texto del token, sin la palabra "Bearer"
+    token = credenciales.credentials
     try:
         # jwt.decode verifica la firma y tambien revisa la expiracion (exp)
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
