@@ -8,7 +8,7 @@ from routes import authRoutes, citasRoutes, comprasRoutes, productosRoutes, user
 
 # crea la aplicacion, estos datos se ven en la documentacion de /docs
 app = FastAPI(
-    title="Mi ejemplo de API",
+    title="Colección de APIs de la veterinaria Liry",
     description="Ejemplo de FastAPI",
     version="1.0.0"
 )
