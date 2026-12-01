@@ -1,11 +1,13 @@
-# rutas de citas, son publicas para que el formulario funcione sin login
+# rutas de citas, protegidas con token
+# ver y agendar: cualquier token valido (la ui tambien, para que el formulario funcione sin login)
+# eliminar: solo el admin
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from middlewares.validacion_token import validar_token
+from middlewares.validacion_token import validar_admin, validar_token
 from models.CitaRequest import CitaRequest
 from models.CitaResponse import CitaResponse
-from services.citasService import agregar_cita, listar_citas
+from services.citasService import agregar_cita, eliminar_cita, listar_citas
 
 router = APIRouter(
     prefix="/api/v1/citas",
@@ -23,3 +25,11 @@ def obtener_citas():
 @router.post("", response_model=CitaResponse, status_code=status.HTTP_201_CREATED)
 def crear_cita(datos: CitaRequest):
     return agregar_cita(datos)
+
+# elimina la cita con ese id, responde 204 (sin contenido) si sale bien
+# validar_admin revisa que el token sea de un administrador
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(validar_admin)])
+def borrar_cita(id: int):
+    if not eliminar_cita(id):
+        # si no existe una cita con ese id se responde 404
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cita no encontrada")

@@ -48,3 +48,16 @@ def siguiente_id():
 def guardar_cita(cita):
     citas.append(cita)
     return cita
+
+
+# busca una cita por su id, devuelve None si no existe
+def buscar_cita_por_id(id: int):
+    for cita in citas:
+        if cita["id"] == id:
+            return cita
+    return None
+
+
+# saca una cita de la lista
+def borrar_cita(cita):
+    citas.remove(cita)

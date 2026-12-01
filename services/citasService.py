@@ -2,7 +2,13 @@
 
 from datetime import datetime, timezone
 
-from repositories.citasRepository import guardar_cita, obtener_citas, siguiente_id
+from repositories.citasRepository import (
+    borrar_cita,
+    buscar_cita_por_id,
+    guardar_cita,
+    obtener_citas,
+    siguiente_id,
+)
 
 
 def listar_citas():
@@ -24,3 +30,12 @@ def agregar_cita(datos):
     nueva_cita["creadaEn"] = ahora.strftime("%Y-%m-%dT%H:%M:%S.") + f"{ahora.microsecond // 1000:03d}Z"
 
     return guardar_cita(nueva_cita)
+
+
+# devuelve True si se elimino o False si no existia
+def eliminar_cita(id: int):
+    cita = buscar_cita_por_id(id)
+    if cita is None:
+        return False
+    borrar_cita(cita)
+    return True

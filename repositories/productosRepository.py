@@ -1,5 +1,6 @@
 # lista en memoria con los productos de la tienda
 # la imagen es la ruta del archivo dentro de la ui
+# se reinicia cada vez que se levanta el servidor
 productos = [
     {
         "id": 1,
@@ -41,3 +42,32 @@ productos = [
 # devuelve todos los productos
 def obtener_productos():
     return productos
+
+
+# busca un producto por su id, devuelve None si no existe
+def buscar_producto_por_id(id: int):
+    for producto in productos:
+        if producto["id"] == id:
+            return producto
+    return None
+
+
+# busca el id mas alto y le suma uno
+# si la lista esta vacia parte desde 1
+def siguiente_id():
+    id_mayor = 0
+    for producto in productos:
+        if producto["id"] > id_mayor:
+            id_mayor = producto["id"]
+    return id_mayor + 1
+
+
+# agrega un producto nuevo al final de la lista
+def guardar_producto(producto):
+    productos.append(producto)
+    return producto
+
+
+# saca un producto de la lista
+def borrar_producto(producto):
+    productos.remove(producto)

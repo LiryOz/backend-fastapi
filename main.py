@@ -4,7 +4,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routes import authRoutes, citasRoutes, productosRoutes, usersRoutes
+from routes import authRoutes, citasRoutes, comprasRoutes, productosRoutes, usersRoutes
 
 # crea la aplicacion, estos datos se ven en la documentacion de /docs
 app = FastAPI(
@@ -41,3 +41,4 @@ app.include_router(authRoutes.router)
 app.include_router(productosRoutes.router)
 app.include_router(usersRoutes.router)
 app.include_router(citasRoutes.router)
+app.include_router(comprasRoutes.router)

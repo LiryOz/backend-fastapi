@@ -33,3 +33,25 @@ def validar_token(token: str = Depends(oauth2_scheme)) -> dict[str, Any]:
         )
 
     return payload
+
+
+# se usa en las rutas que solo pueden usar el vendedor o el admin
+# primero valida el token y despues revisa el rol que viene adentro
+def validar_vendedor(payload: dict = Depends(validar_token)) -> dict[str, Any]:
+    if payload.get("rol") not in ("vendedor", "admin"):
+        # el token es valido pero el usuario no tiene permiso
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permiso para modificar productos",
+        )
+    return payload
+
+
+# se usa en las rutas que solo puede usar el admin
+def validar_admin(payload: dict = Depends(validar_token)) -> dict[str, Any]:
+    if payload.get("rol") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el administrador puede hacer esto",
+        )
+    return payload
