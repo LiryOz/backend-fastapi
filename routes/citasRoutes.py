@@ -1,6 +1,6 @@
 # rutas de citas, protegidas con token
-# ver y agendar: cualquier token valido (la ui tambien, para que el formulario funcione sin login)
-# eliminar: solo el admin
+# agendar: cualquier token valido (la ui tambien, para que el formulario funcione sin login)
+# ver y eliminar: solo el admin, porque las citas tienen datos personales de los tutores
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -15,8 +15,8 @@ router = APIRouter(
     dependencies=[Depends(validar_token)],
 )
 
-# devuelve todas las citas agendadas
-@router.get("", response_model=list[CitaResponse])
+# devuelve todas las citas agendadas, solo para el admin
+@router.get("", response_model=list[CitaResponse], dependencies=[Depends(validar_admin)])
 def obtener_citas():
     return listar_citas()
 

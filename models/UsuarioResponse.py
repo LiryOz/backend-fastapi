@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class UsuarioResponse(BaseModel):
     id: int
     nombre: str
+    apellido: str = ""
     correo: str
     rol: str
     estado: str
