@@ -19,7 +19,7 @@ tx = Transaction(WebpayOptions(
 
 
 # suma precio x cantidad de cada producto del carrito
-# el precio se saca de la lista del backend y no del navegador,
+# el precio se saca de la base de datos y no del navegador,
 # asi nadie puede cambiar el precio desde la ui
 def calcular_monto(productos_carrito):
     monto = 0

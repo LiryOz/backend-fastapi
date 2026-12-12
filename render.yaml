@@ -19,3 +19,8 @@ services:
       # url de la ui en render, ej: https://veterinaria-liry-ui.onrender.com (se completa en el panel)
       - key: CORS_ORIGINS
         sync: false
+      # direccion de mongodb atlas, ej: mongodb+srv://usuario:clave@cluster0.xxxxx.mongodb.net (se completa en el panel)
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: veterinaria_liry

@@ -1,63 +1,32 @@
-# lista en memoria con tres citas de ejemplo
-# se reinicia cada vez que se levanta el servidor
-citas = [
-    {
-        "id": 1,
-        "nombreDueño": "Paola Pozo",
-        "nombrePaciente": "Liry la Brijida",
-        "especiePaciente": "Gato",
-        "fechaCita": "2026-10-20",
-        "motivo": "Control general",
-        "creadaEn": "2026-10-18T10:00:00.000Z",
-    },
-    {
-        "id": 2,
-        "nombreDueño": "Aquiles Bailo",
-        "nombrePaciente": "Chocolo",
-        "especiePaciente": "Perro",
-        "fechaCita": "2026-10-21",
-        "motivo": "Vacunacion",
-        "creadaEn": "2026-10-18T11:30:00.000Z",
-    },
-    {
-        "id": 3,
-        "nombreDueño": "Sofia Rojas",
-        "nombrePaciente": "Stalin",
-        "especiePaciente": "Gato",
-        "fechaCita": "2026-10-22",
-        "motivo": "Revision",
-        "creadaEn": "2026-10-18T12:15:00.000Z",
-    },
-]
+# acceso a la coleccion "citas" de mongodb
+# los datos de ejemplo estan en config/datosIniciales.py
+
+from config.database import coleccion_citas, sin_id_mongo
+from config.database import siguiente_id as siguiente_id_de
 
 
+# devuelve todas las citas ordenadas por id
 def obtener_citas():
-    return citas
+    return list(coleccion_citas.find({}, sin_id_mongo).sort("id", 1))
 
 
-# busca el id mas alto y le suma uno
-# si la lista esta vacia parte desde 1
+# devuelve el id que le toca a la proxima cita
 def siguiente_id():
-    id_mayor = 0
-    for cita in citas:
-        if cita["id"] > id_mayor:
-            id_mayor = cita["id"]
-    return id_mayor + 1
+    return siguiente_id_de(coleccion_citas)
 
 
+# guarda una cita nueva
 def guardar_cita(cita):
-    citas.append(cita)
+    # se guarda una copia porque mongodb le agrega "_id" al diccionario
+    coleccion_citas.insert_one(dict(cita))
     return cita
 
 
 # busca una cita por su id, devuelve None si no existe
 def buscar_cita_por_id(id: int):
-    for cita in citas:
-        if cita["id"] == id:
-            return cita
-    return None
+    return coleccion_citas.find_one({"id": id}, sin_id_mongo)
 
 
-# saca una cita de la lista
+# borra la cita de la coleccion
 def borrar_cita(cita):
-    citas.remove(cita)
+    coleccion_citas.delete_one({"id": cita["id"]})

@@ -4,7 +4,11 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from config.datosIniciales import cargar_datos_iniciales
 from routes import authRoutes, citasRoutes, comprasRoutes, productosRoutes, usersRoutes
+
+# la primera vez que se levanta el servidor guarda los datos de ejemplo en mongodb
+cargar_datos_iniciales()
 
 # crea la aplicacion, estos datos se ven en la documentacion de /docs
 app = FastAPI(

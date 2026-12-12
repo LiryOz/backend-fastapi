@@ -2,6 +2,7 @@
 # si algo no se puede hacer se lanza ValueError con el mensaje y la ruta responde 400
 
 from repositories.usersRepository import (
+    actualizar_usuario,
     borrar_usuario,
     buscar_usuario_por_correo,
     buscar_usuario_por_id,
@@ -74,6 +75,8 @@ def editar_usuario(id: int, datos):
     usuario["email"] = correo
     usuario["rol"] = datos.rol
     usuario["estado"] = datos.estado
+    # guarda los cambios en la base de datos
+    actualizar_usuario(usuario)
     return usuario_para_listado(usuario)
 
 # devuelve True si se elimino o False si no existia
