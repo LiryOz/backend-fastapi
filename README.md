@@ -9,10 +9,12 @@ Este repositorio contiene una aplicación backend desarrollada con **FastAPI**, 
 backend-fastapi/
 ├── main.py            -> arranca la app, configura cors y junta las rutas
 ├── config/
-│   └── settings.py    -> lee el .env (SECRET_KEY, algoritmo, minutos del token)
+│   ├── settings.py    -> lee el .env (SECRET_KEY, algoritmo, minutos del token, MONGODB_URI)
+│   ├── database.py    -> se conecta a mongodb y entrega las colecciones
+│   └── datosIniciales.py -> datos de ejemplo que se guardan si la base esta vacia
 ├── routes/            -> los endpoints (las urls que llama la ui)
 ├── services/          -> la logica (validar, armar datos, crear ids)
-├── repositories/      -> los datos (listas en memoria)
+├── repositories/      -> leen y guardan en las colecciones de mongodb
 ├── models/            -> la forma de los datos que entran y salen
 ├── middlewares/
 │   └── validacion_token.py -> revisa el token en rutas protegidas
@@ -28,7 +30,7 @@ UI  ->  route  ->  service  ->  repository
 
 2.Service (citasService.py): convierte la fecha a texto y le pone id y creadaEn.
 
-3.Repository (citasRepository.py): guarda la cita en la lista.
+3.Repository (citasRepository.py): guarda la cita en la colección "citas" de MongoDB.
 
 4.La respuesta sale con la forma de CitaResponse.
 
@@ -101,7 +103,48 @@ ALGORITHM="HS256"
 
 # Tiempo de expiración del token (en minutos)
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# Dirección de MongoDB Atlas (ver la sección "Base de datos MongoDB")
+# Si se deja vacía se usa una base de prueba en memoria que se borra al apagar el servidor
+MONGODB_URI="mongodb+srv://usuario:clave@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority"
+
+# Nombre de la base de datos (opcional)
+MONGODB_DB="veterinaria_liry"
 ```
+
+---
+
+## Base de datos MongoDB
+
+Los usuarios, productos y citas se guardan en **MongoDB Atlas** (plan gratuito M0). Así los datos no se pierden cuando Render reinicia el servidor.
+
+### Crear la base en MongoDB Atlas
+
+1. Crear una cuenta en [https://www.mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas) y crear un cluster **M0 (Free)**.
+2. En **Database Access**, crear un usuario de base de datos con su contraseña (por ejemplo `liry_app`). Esta contraseña no debe llevar caracteres como `@`, `:` o `/`, porque rompen la dirección.
+3. En **Network Access**, agregar la IP `0.0.0.0/0` (permitir desde cualquier lugar). Es necesario porque Render cambia de IP.
+4. En el cluster, presionar **Connect → Drivers → Python** y copiar la dirección `mongodb+srv://...`, reemplazando `<db_password>` por la contraseña del paso 2.
+5. Pegar esa dirección en `MONGODB_URI` del archivo `.env`.
+
+### Datos iniciales
+
+La primera vez que se levanta el servidor, `config/datosIniciales.py` guarda los datos de ejemplo en las colecciones `usuarios`, `productos` y `citas`. Solo lo hace si la colección está vacía, así que los cambios hechos desde la UI no se borran al reiniciar. Para volver a los datos de ejemplo, se borra la colección en Atlas (**Browse Collections**) y se reinicia el servidor.
+
+### Usuarios de prueba
+
+| Rol | Correo | Contraseña | Estado |
+|---|---|---|---|
+| Admin | admin@liry.cl | H0clFnDwxx31Q35VhXbq | Activo |
+| Vendedor | vendedor1@liry.cl | mxXKNfKpHLHf6He5T1EF | Activo |
+| Vendedor | vendedor2@liry.cl | WuFW9PXtLtrZvY78tfwJ | Inactivo (no puede entrar) |
+| Admin | admin2@liry.cl | hMwNuMUn0BqPWZ3tHUpl | Activo |
+| Vendedor | vendedor3@liry.cl | Vendedor3-Liry | Activo |
+| Admin | admin3@liry.cl | Admin3-Liry | Activo |
+| Vendedor | vendedor4@liry.cl | Vendedor4-Liry | Activo |
+
+### En Render
+
+En el servicio del backend, ir a **Environment** y agregar la variable `MONGODB_URI` con la misma dirección del `.env`. Luego hacer **Manual Deploy**.
 
 ---
 

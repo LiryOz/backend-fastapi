@@ -1,6 +1,7 @@
 # logica de productos: listar, agregar, editar y eliminar
 
 from repositories.productosRepository import (
+    actualizar_producto,
     borrar_producto,
     buscar_producto_por_id,
     guardar_producto,
@@ -28,7 +29,8 @@ def editar_producto(id: int, datos):
     producto["descripcion"] = datos.descripcion
     producto["precio"] = datos.precio
     producto["imagen"] = datos.imagen
-    return producto
+    # guarda los cambios en la base de datos
+    return actualizar_producto(producto)
 
 # devuelve True si se elimino o False si no existia
 def eliminar_producto(id: int):

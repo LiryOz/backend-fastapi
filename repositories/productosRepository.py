@@ -1,73 +1,38 @@
-# lista en memoria con los productos de la tienda
-# la imagen es la ruta del archivo dentro de la ui
-# se reinicia cada vez que se levanta el servidor
-productos = [
-    {
-        "id": 1,
-        "nombre": "Corona Plateada Con Perlas Blancas Para Gatos",
-        "descripcion": "Corona decorativa con perlas blancas para gatos.",
-        "precio": 7990,
-        "imagen": "/imagenProducto1.png",
-    },
-    {
-        "id": 2,
-        "nombre": "Mascara de Batman Talla XS Para Gatos Hasta 6 Meses",
-        "descripcion": "Disfraz talla XS, ideal para gatos de hasta 6 meses.",
-        "precio": 5190,
-        "imagen": "/imagenProducto2.png",
-    },
-    {
-        "id": 3,
-        "nombre": "Leonardo Lata para Gato",
-        "descripcion": "Alimento húmedo para consentir a tu gato.",
-        "precio": 4900,
-        "imagen": "/imagenProducto3.png",
-    },
-    {
-        "id": 4,
-        "nombre": "Cama BRNX con Forma de Hoja - Talla M para Perros y Gatos",
-        "descripcion": "Cama con forma de hoja, talla M para perros y gatos.",
-        "precio": 15000,
-        "imagen": "/imagenProducto4.png",
-    },
-    {
-        "id": 5,
-        "nombre": "Churu Atun - Pote con 50 Unidades de Snack Cremoso para Gatos",
-        "descripcion": "Snack cremoso de atún con 50 unidades para gatos.",
-        "precio": 9500,
-        "imagen": "/imagenProducto5.png",
-    },
-]
+# acceso a la coleccion "productos" de mongodb
+# los datos de ejemplo estan en config/datosIniciales.py
 
-# devuelve todos los productos
+from config.database import coleccion_productos, sin_id_mongo
+from config.database import siguiente_id as siguiente_id_de
+
+
+# devuelve todos los productos ordenados por id
 def obtener_productos():
-    return productos
+    return list(coleccion_productos.find({}, sin_id_mongo).sort("id", 1))
 
 
 # busca un producto por su id, devuelve None si no existe
 def buscar_producto_por_id(id: int):
-    for producto in productos:
-        if producto["id"] == id:
-            return producto
-    return None
+    return coleccion_productos.find_one({"id": id}, sin_id_mongo)
 
 
-# busca el id mas alto y le suma uno
-# si la lista esta vacia parte desde 1
+# devuelve el id que le toca al proximo producto
 def siguiente_id():
-    id_mayor = 0
-    for producto in productos:
-        if producto["id"] > id_mayor:
-            id_mayor = producto["id"]
-    return id_mayor + 1
+    return siguiente_id_de(coleccion_productos)
 
 
-# agrega un producto nuevo al final de la lista
+# guarda un producto nuevo
 def guardar_producto(producto):
-    productos.append(producto)
+    # se guarda una copia porque mongodb le agrega "_id" al diccionario
+    coleccion_productos.insert_one(dict(producto))
     return producto
 
 
-# saca un producto de la lista
+# reemplaza los datos guardados del producto por los nuevos
+def actualizar_producto(producto):
+    coleccion_productos.replace_one({"id": producto["id"]}, producto)
+    return producto
+
+
+# borra el producto de la coleccion
 def borrar_producto(producto):
-    productos.remove(producto)
+    coleccion_productos.delete_one({"id": producto["id"]})
