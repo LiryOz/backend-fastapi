@@ -8,10 +8,8 @@ from repositories.productosRepository import (
     siguiente_id,
 )
 
-
 def listar_productos():
     return obtener_productos()
-
 
 def agregar_producto(datos):
     # pasa los datos del formulario a diccionario
@@ -19,7 +17,6 @@ def agregar_producto(datos):
     # el id lo asigna el backend para que no se repita
     nuevo_producto["id"] = siguiente_id()
     return guardar_producto(nuevo_producto)
-
 
 # devuelve el producto editado o None si no existe
 def editar_producto(id: int, datos):
@@ -32,7 +29,6 @@ def editar_producto(id: int, datos):
     producto["precio"] = datos.precio
     producto["imagen"] = datos.imagen
     return producto
-
 
 # devuelve True si se elimino o False si no existia
 def eliminar_producto(id: int):

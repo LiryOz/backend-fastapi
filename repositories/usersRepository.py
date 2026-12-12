@@ -51,10 +51,11 @@ usuarios = [
 ]
 
 # deja solo los datos que se muestran en el listado, sin la password
-def _obtener_usuario_listado(usuario):
+def usuario_para_listado(usuario):
     return {
         "id": usuario["id"],
         "nombre": usuario["nombre"],
+        "apellido": usuario["apellido"],
         "correo": usuario["email"],
         "rol": usuario["rol"],
         "estado": usuario["estado"],
@@ -63,11 +64,51 @@ def _obtener_usuario_listado(usuario):
 
 # devuelve los usuarios normales, sin las cuentas de servicio
 def obtener_usuarios():
-    return [
-        _obtener_usuario_listado(usuario)
-        for usuario in usuarios
-        if not usuario.get("es_servicio", False)
-    ]
+    lista = []
+    for usuario in usuarios:
+        # la cuenta de servicio de la ui no se muestra
+        if usuario.get("es_servicio", False):
+            continue
+        lista.append(usuario_para_listado(usuario))
+    return lista
+
+
+# busca un usuario por su correo, devuelve None si no existe
+# se usa para no crear dos usuarios con el mismo correo
+def buscar_usuario_por_correo(correo: str):
+    for usuario in usuarios:
+        if usuario["email"] == correo:
+            return usuario
+    return None
+
+
+# busca el id mas alto y le suma uno
+def siguiente_id():
+    id_mayor = 0
+    for usuario in usuarios:
+        if usuario["id"] > id_mayor:
+            id_mayor = usuario["id"]
+    return id_mayor + 1
+
+
+# agrega un usuario nuevo al final de la lista
+def guardar_usuario(usuario):
+    usuarios.append(usuario)
+    return usuario
+
+
+# saca un usuario de la lista
+def borrar_usuario(usuario):
+    usuarios.remove(usuario)
+
+
+# busca un usuario por su id, devuelve None si no existe
+# se usa al renovar el token para revisar que el usuario siga existiendo
+def buscar_usuario_por_id(id: int):
+    for usuario in usuarios:
+        if usuario["id"] == id:
+            return usuario
+    return None
 
 
 # recorre la lista y devuelve el usuario que coincida, o None si no hay
