@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "ebbcf47b-b50a-4269-87a0-2ff66897cbff",
     "name": "Veterinaria Liry API",
-    "description": "Coleccion de la API de FastAPI de la Veterinaria Liry.\n\nComo usarla:\n1. Cambia la variable baseUrl (pestaña Variables de la coleccion) si usas Render, por ejemplo https://liry-backend.onrender.com\n2. Ejecuta uno de los logins de la carpeta Auth. El token se guarda solo en la variable {{token}}.\n3. Ejecuta cualquier otra peticion: todas usan ese token.\n\nPermisos:\n- Ver productos, ver y agendar citas, pagar: cualquier token (ui, vendedor o admin)\n- Crear, editar y eliminar productos: vendedor o admin\n- Eliminar citas: solo admin",
+    "description": "Coleccion de la API de FastAPI de la Veterinaria Liry.\n\nComo usarla:\n1. Cambia la variable baseUrl (pestaña Variables de la coleccion) si usas Render, por ejemplo https://liry-backend.onrender.com\n2. Ejecuta uno de los logins de la carpeta Auth. El token se guarda solo en la variable {{token}}.\n3. Ejecuta cualquier otra peticion: todas usan ese token.\n\nPermisos:\n- Ver productos, agendar citas, pagar: cualquier token (ui, vendedor o admin)\n- Crear, editar y eliminar productos: vendedor o admin\n- Ver y eliminar citas: solo admin\n- Ver, crear, editar y eliminar usuarios: solo admin\n\nRenovar token: usa el token guardado (que todavia no venza) y lo cambia por uno nuevo.\nEditar usuario: si password va vacio se mantiene la contraseña anterior.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "53200176",
     "_collection_link": "https://go.postman.co/collection/53200176-ebbcf47b-b50a-4269-87a0-2ff66897cbff?source=collection_link"
@@ -189,6 +189,40 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Renovar token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// cambia el token guardado por uno nuevo con 30 minutos mas",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/renovar-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "renovar-token"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -324,6 +358,97 @@
                 "api",
                 "v1",
                 "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear usuario (solo admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// guarda el id del usuario creado para editarlo o eliminarlo despues",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idUsuario', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Rojas\",\n  \"correo\": \"ana@liry.cl\",\n  \"password\": \"1234\",\n  \"rol\": \"vendedor\",\n  \"estado\": \"Activo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar usuario (solo admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Rojas Pérez\",\n  \"correo\": \"ana@liry.cl\",\n  \"password\": \"\",\n  \"rol\": \"vendedor\",\n  \"estado\": \"Inactivo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{idUsuario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario (solo admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{idUsuario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{idUsuario}}"
               ]
             }
           },
@@ -524,6 +649,10 @@
     {
       "key": "idCita",
       "value": "1"
+    },
+    {
+      "key": "idUsuario",
+      "value": "9"
     },
     {
       "key": "tokenWebpay",
